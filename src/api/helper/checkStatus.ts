@@ -4,15 +4,15 @@ import { handleTokenExpired } from './handleTokenExpired'
 /**
  * @description: 校验网络请求状态码
  * @param {number} status
- * @return void
+ * @return Promise<void>
  */
-export function checkStatus(status: number): void {
+export async function checkStatus(status: number): Promise<void> {
   switch (status) {
     case 400:
       ElMessage.error('请求失败！请您稍后重试')
       break
     case 401:
-      handleTokenExpired()
+      await handleTokenExpired()
       break
     case 403:
       ElMessage.error('当前账号无权限访问！')

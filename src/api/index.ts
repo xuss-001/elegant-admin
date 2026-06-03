@@ -94,7 +94,6 @@ class RequestHttp {
     this.service.interceptors.response.use(
       async (response: AxiosResponse) => {
         const { data } = response
-        const userStore = useUserStore()
         // * 在请求结束后，移除本次请求，并关闭请求 loading
         // axiosCanceler.removePending(config);
         tryHideFullScreenLoading()
@@ -120,7 +119,7 @@ class RequestHttp {
         }
         // 根据响应的错误状态码，做不同的处理
         if (response) {
-          checkStatus(response.status)
+          await checkStatus(response.status)
         }
         // 服务器结果都没有返回(可能服务器错误可能客户端断网)，断网处理:可以跳转到断网页面
         if (!window.navigator.onLine) {

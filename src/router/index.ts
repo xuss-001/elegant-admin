@@ -76,6 +76,7 @@ router.beforeEach(async (to, from, next) => {
         })
         return
       }
+      routeStore.cleanupRegisteredRoutes()
       try {
         // 获取用户权限
         settingsStore.settings.app.enablePermission && await userStore.getPermissions()

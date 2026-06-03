@@ -181,6 +181,14 @@ const useRouteStore = defineStore(
     function markSystemRoutesRegistered() {
       hasSystemRoutesRegistered.value = true
     }
+    // 清除已注册路由的回调（用于重试前清理），但保留错误追踪状态
+    function cleanupRegisteredRoutes() {
+      currentRemoveRoutes.value.forEach((removeRoute) => {
+        removeRoute()
+      })
+      currentRemoveRoutes.value = []
+      hasSystemRoutesRegistered.value = false
+    }
     // 清空动态路由
     function removeRoutes() {
       isGenerate.value = false
@@ -207,6 +215,7 @@ const useRouteStore = defineStore(
       canRetryInit,
       recordInitError,
       markSystemRoutesRegistered,
+      cleanupRegisteredRoutes,
       removeRoutes,
     }
   },
