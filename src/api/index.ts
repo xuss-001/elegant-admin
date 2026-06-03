@@ -41,15 +41,7 @@ import { ResultEnum } from '@/enums/httpEnum'
 import useUserStore from '@/store/modules/user'
 import router from '@/router'
 
-function toLogin() {
-  router.push({
-    path: '/login',
-    query: {
-      redirect: router.currentRoute.value.path !== '/login' ? router.currentRoute.value.fullPath : undefined,
-    },
-  })
-  window.location.reload()
-}
+let isReloginDialogShowing = false
 const TOKEN_NAME = 'Authorization'
 // const axiosCanceler = new AxiosCanceler();
 
@@ -110,16 +102,21 @@ class RequestHttp {
         tryHideFullScreenLoading()
         // * 登陆失效（code == 104）
         if (data.code == ResultEnum.OVERDUE) {
-          ElMessageBox.confirm(`您已经登出，您可以取消留在此页面，或者重新登录!`, '登录失效', {
-            confirmButtonText: '重新登录',
-            cancelButtonText: '取消',
-            type: 'warning',
-          })
-            .then(async () => {
-              await userStore.logout()
-              toLogin()
+          if (!isReloginDialogShowing) {
+            isReloginDialogShowing = true
+            ElMessageBox.confirm(`您已经登出，您可以取消留在此页面，或者重新登录!`, '登录失效', {
+              confirmButtonText: '重新登录',
+              cancelButtonText: '取消',
+              type: 'warning',
             })
-            .catch(() => {})
+              .then(async () => {
+                await userStore.logout()
+              })
+              .catch(() => {})
+              .finally(() => {
+                isReloginDialogShowing = false
+              })
+          }
           return Promise.reject(data)
         }
         // * 全局错误信息拦截（防止下载文件得时候返回数据流，没有code，直接报错）

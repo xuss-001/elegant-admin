@@ -1,11 +1,15 @@
 import useSettingsStore from './settings'
 import useRouteStore from './route'
 import useMenuStore from './menu'
+import useTabbarStore from './tabbar'
+import useKeepAliveStore from './keepAlive'
 import router from '@/router'
 import { getLocal, removeLocal, setLocal } from '@/utils/storage'
 import { loginApi } from '@/api/modules/login'
 import { editPasswordApi, getAuthPermissionListApi } from '@/api/modules/auth'
 import type { ReqLoginForm } from '@/api/interface/modules/login'
+
+let isLogoutProcessing = false
 
 const useUserStore = defineStore(
   // 唯一ID
@@ -14,6 +18,8 @@ const useUserStore = defineStore(
     const settingsStore = useSettingsStore()
     const routeStore = useRouteStore()
     const menuStore = useMenuStore()
+    const tabbarStore = useTabbarStore()
+    const keepAliveStore = useKeepAliveStore()
 
     const account = ref<string>(getLocal('account') ?? '')
     const token = ref<string | null | undefined>(getLocal('token') ?? '')
@@ -25,6 +31,29 @@ const useUserStore = defineStore(
       }
       return false
     })
+
+    function toLogin(redirect?: string) {
+      router.replace({
+        name: 'login',
+        query: {
+          ...(redirect && redirect !== settingsStore.settings.home.fullPath && { redirect }),
+        },
+      })
+    }
+
+    function clearLoginStatus() {
+      removeLocal('account')
+      removeLocal('token')
+      removeLocal('avatar')
+      account.value = ''
+      token.value = ''
+      avatar.value = ''
+      permissions.value = []
+      routeStore.removeRoutes()
+      menuStore.setActived(0)
+      tabbarStore.clean()
+      keepAliveStore.clean()
+    }
 
     // 登录
     async function login(data: ReqLoginForm) {
@@ -38,21 +67,19 @@ const useUserStore = defineStore(
     }
     // 登出
     async function logout(redirect = router.currentRoute.value.fullPath) {
-      removeLocal('account')
-      removeLocal('token')
-      removeLocal('avatar')
-      account.value = ''
-      token.value = ''
-      avatar.value = ''
-      permissions.value = []
-      routeStore.removeRoutes()
-      menuStore.setActived(0)
-      router.push({
-        name: 'login',
-        query: {
-          ...(router.currentRoute.value.path !== settingsStore.settings.home.fullPath && router.currentRoute.value.name !== 'login' && { redirect }),
-        },
-      })
+      if (isLogoutProcessing) {
+        return
+      }
+      isLogoutProcessing = true
+      try {
+        clearLoginStatus()
+        toLogin(redirect)
+      }
+      finally {
+        setTimeout(() => {
+          isLogoutProcessing = false
+        }, 500)
+      }
     }
     // 获取权限
     async function getPermissions() {
@@ -77,6 +104,8 @@ const useUserStore = defineStore(
       logout,
       getPermissions,
       editPassword,
+      clearLoginStatus,
+      toLogin,
     }
   },
 )

@@ -56,35 +56,42 @@ router.beforeEach(async (to, from, next) => {
       }
     }
     else {
-      // 获取用户权限
-      settingsStore.settings.app.enablePermission && await userStore.getPermissions()
-      // 生成动态路由
-      switch (settingsStore.settings.app.routeBaseOn) {
-        case 'frontend':
-          routeStore.generateRoutesAtFront(asyncRoutes)
-          break
-        case 'backend':
-          await routeStore.generateRoutesAtBack()
-          break
-      }
-      // 注册并记录路由数据
-      // 记录的数据会在登出时会使用到，不使用 router.removeRoute 是考虑配置的路由可能不一定有设置 name ，则通过调用 router.addRoute() 返回的回调进行删除
-      const removeRoutes: (() => void)[] = []
-      routeStore.flatRoutes.forEach((route) => {
-        if (!/^(https?:|mailto:|tel:)/.test(route.path)) {
-          removeRoutes.push(router.addRoute(route as RouteRecordRaw))
+      try {
+        // 获取用户权限
+        settingsStore.settings.app.enablePermission && await userStore.getPermissions()
+        // 生成动态路由
+        switch (settingsStore.settings.app.routeBaseOn) {
+          case 'frontend':
+            routeStore.generateRoutesAtFront(asyncRoutes)
+            break
+          case 'backend':
+            await routeStore.generateRoutesAtBack()
+            break
         }
-      })
-      routeStore.flatSystemRoutes.forEach((route) => {
-        removeRoutes.push(router.addRoute(route as RouteRecordRaw))
-      })
-      routeStore.setCurrentRemoveRoutes(removeRoutes)
-      // 动态路由生成并注册后，重新进入当前路由
-      next({
-        path: to.path,
-        query: to.query,
-        replace: true,
-      })
+        // 注册并记录路由数据
+        // 记录的数据会在登出时会使用到，不使用 router.removeRoute 是考虑配置的路由可能不一定有设置 name ，则通过调用 router.addRoute() 返回的回调进行删除
+        const removeRoutes: (() => void)[] = []
+        routeStore.flatRoutes.forEach((route) => {
+          if (!/^(https?:|mailto:|tel:)/.test(route.path)) {
+            removeRoutes.push(router.addRoute(route as RouteRecordRaw))
+          }
+        })
+        routeStore.flatSystemRoutes.forEach((route) => {
+          removeRoutes.push(router.addRoute(route as RouteRecordRaw))
+        })
+        routeStore.setCurrentRemoveRoutes(removeRoutes)
+        // 动态路由生成并注册后，重新进入当前路由
+        next({
+          path: to.path,
+          query: to.query,
+          replace: true,
+        })
+      }
+      catch (error) {
+        console.error('路由初始化失败:', error)
+        await userStore.logout(to.fullPath)
+        next(false)
+      }
     }
   }
   else {

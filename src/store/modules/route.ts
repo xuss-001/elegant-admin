@@ -155,11 +155,10 @@ const useRouteStore = defineStore(
     }
     // 生成路由（后端获取）
     async function generateRoutesAtBack() {
-      await getAuthMenuListApi().then((res) => {
+      const res = await getAuthMenuListApi()
       // 设置 routes 数据
-        routesRaw.value = converDeprecatedAttribute(formatBackRoutes(res.data) as any)
-        isGenerate.value = true
-      }).catch(() => {})
+      routesRaw.value = converDeprecatedAttribute(formatBackRoutes(res.data) as any)
+      isGenerate.value = true
     }
 
     // 记录 accessRoutes 路由，用于登出时删除路由
