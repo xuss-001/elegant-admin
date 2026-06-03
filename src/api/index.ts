@@ -32,13 +32,13 @@ import type { AxiosError, AxiosInstance, AxiosRequestConfig, AxiosResponse } fro
 import axios from 'axios'
 import { ElMessage } from 'element-plus'
 import { checkStatus } from './helper/checkStatus'
+import { handleTokenExpired } from './helper/handleTokenExpired'
 import { getLocal, getSession, removeSession } from '@/utils/storage'
 import { showFullScreenLoading, tryHideFullScreenLoading } from '@/api/config/serviceLoading'
 
 // import { AxiosCanceler } from './helper/axiosCancel'; //取消重复请求暂时没用到
 import type { ResultData } from '@/api/interface'
 import { ResultEnum } from '@/enums/httpEnum'
-import useUserStore from '@/store/modules/user'
 import router from '@/router'
 const TOKEN_NAME = 'Authorization'
 // const axiosCanceler = new AxiosCanceler();
@@ -100,7 +100,7 @@ class RequestHttp {
         tryHideFullScreenLoading()
         // * 登陆失效（code == 104）
         if (data.code == ResultEnum.OVERDUE) {
-          userStore.handleTokenExpired()
+          handleTokenExpired()
           return Promise.reject(data)
         }
         // * 全局错误信息拦截（防止下载文件得时候返回数据流，没有code，直接报错）

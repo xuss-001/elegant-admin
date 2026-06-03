@@ -1,5 +1,5 @@
 import { ElMessage } from 'element-plus'
-import useUserStore from '@/store/modules/user'
+import { handleTokenExpired } from './handleTokenExpired'
 
 /**
  * @description: 校验网络请求状态码
@@ -7,13 +7,12 @@ import useUserStore from '@/store/modules/user'
  * @return void
  */
 export function checkStatus(status: number): void {
-  const userStore = useUserStore()
   switch (status) {
     case 400:
       ElMessage.error('请求失败！请您稍后重试')
       break
     case 401:
-      userStore.handleTokenExpired()
+      handleTokenExpired()
       break
     case 403:
       ElMessage.error('当前账号无权限访问！')

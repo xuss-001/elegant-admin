@@ -13,6 +13,7 @@ import useUserStore from '@/store/modules/user'
 import useRouteStore from '@/store/modules/route'
 import useMenuStore from '@/store/modules/menu'
 import { ResultEnum } from '@/enums/httpEnum'
+import { handleTokenExpired } from '@/api/helper/handleTokenExpired'
 
 const { isLoading } = useNProgress()
 
@@ -59,6 +60,22 @@ router.beforeEach(async (to, from, next) => {
       }
     }
     else {
+      if (!routeStore.canRetryInit()) {
+        if (!routeStore.hasSystemRoutesRegistered) {
+          const removeRoutes: (() => void)[] = []
+          routeStore.flatSystemRoutes.forEach((route) => {
+            removeRoutes.push(router.addRoute(route as RouteRecordRaw))
+          })
+          routeStore.setCurrentRemoveRoutes(removeRoutes)
+          routeStore.markSystemRoutesRegistered()
+        }
+        next({
+          path: settingsStore.settings.home.fullPath,
+          query: to.query,
+          replace: true,
+        })
+        return
+      }
       try {
         // 获取用户权限
         settingsStore.settings.app.enablePermission && await userStore.getPermissions()
@@ -83,6 +100,7 @@ router.beforeEach(async (to, from, next) => {
           removeRoutes.push(router.addRoute(route as RouteRecordRaw))
         })
         routeStore.setCurrentRemoveRoutes(removeRoutes)
+        routeStore.markSystemRoutesRegistered()
         // 动态路由生成并注册后，重新进入当前路由
         next({
           path: to.path,
@@ -103,17 +121,20 @@ router.beforeEach(async (to, from, next) => {
           }
         }
         if (isAuthError) {
-          await userStore.handleTokenExpired()
+          await handleTokenExpired()
           next(false)
         }
         else {
           ElMessage.error('获取路由数据失败，部分功能可能暂时无法使用，请稍后重试')
-          const removeRoutes: (() => void)[] = []
-          routeStore.flatSystemRoutes.forEach((route) => {
-            removeRoutes.push(router.addRoute(route as RouteRecordRaw))
-          })
-          routeStore.setCurrentRemoveRoutes(removeRoutes)
-          routeStore.isGenerate = true
+          routeStore.recordInitError()
+          if (!routeStore.hasSystemRoutesRegistered) {
+            const removeRoutes: (() => void)[] = []
+            routeStore.flatSystemRoutes.forEach((route) => {
+              removeRoutes.push(router.addRoute(route as RouteRecordRaw))
+            })
+            routeStore.setCurrentRemoveRoutes(removeRoutes)
+            routeStore.markSystemRoutesRegistered()
+          }
           next({
             path: settingsStore.settings.home.fullPath,
             query: to.query,

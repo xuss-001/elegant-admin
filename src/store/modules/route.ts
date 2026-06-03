@@ -5,6 +5,8 @@ import { systemRoutes } from '@/router/routes'
 import { getAuthMenuListApi } from '@/api/modules/auth'
 import type { Route } from '#/global'
 
+const RETRY_COOLDOWN = 5000
+
 const useRouteStore = defineStore(
   // 唯一ID
   'route',
@@ -12,6 +14,8 @@ const useRouteStore = defineStore(
     const isGenerate = ref(false)
     const routesRaw = ref<Route.recordMainRaw[]>([])
     const currentRemoveRoutes = ref<(() => void)[]>([])
+    const lastInitErrorTime = ref(0)
+    const hasSystemRoutesRegistered = ref(false)
 
     // 将多层嵌套路由处理成两层，保留顶层和最子层路由，中间层级将被拍平
     function flatAsyncRoutes<T extends RouteRecordRaw>(route: T): T {
@@ -165,10 +169,24 @@ const useRouteStore = defineStore(
     function setCurrentRemoveRoutes(routes: (() => void)[]) {
       currentRemoveRoutes.value = routes
     }
+    // 判断是否可以重试路由初始化
+    function canRetryInit() {
+      return Date.now() - lastInitErrorTime.value >= RETRY_COOLDOWN
+    }
+    // 记录路由初始化失败时间
+    function recordInitError() {
+      lastInitErrorTime.value = Date.now()
+    }
+    // 标记系统路由已注册
+    function markSystemRoutesRegistered() {
+      hasSystemRoutesRegistered.value = true
+    }
     // 清空动态路由
     function removeRoutes() {
       isGenerate.value = false
       routesRaw.value = []
+      lastInitErrorTime.value = 0
+      hasSystemRoutesRegistered.value = false
       currentRemoveRoutes.value.forEach((removeRoute) => {
         removeRoute()
       })
@@ -179,11 +197,16 @@ const useRouteStore = defineStore(
       isGenerate,
       routesRaw,
       currentRemoveRoutes,
+      lastInitErrorTime,
+      hasSystemRoutesRegistered,
       flatRoutes,
       flatSystemRoutes,
       generateRoutesAtFront,
       generateRoutesAtBack,
       setCurrentRemoveRoutes,
+      canRetryInit,
+      recordInitError,
+      markSystemRoutesRegistered,
       removeRoutes,
     }
   },
