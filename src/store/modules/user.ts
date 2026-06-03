@@ -99,7 +99,7 @@ const useUserStore = defineStore(
     async function switchAccount(data: ReqLoginForm) {
       clearLoginStatus()
       await login(data)
-      settingsStore.settings.app.enablePermission && await getPermissions()
+      tabbarStore.initHomeTab()
       router.replace({
         path: settingsStore.settings.home.fullPath,
       })

@@ -164,6 +164,10 @@ const useTabbarStore = defineStore(
     // 清空所有标签页，登出的时候需要清空
     function clean() {
       keepAliveStore.clean()
+      list.value = []
+    }
+    // 初始化默认首页标签
+    function initHomeTab() {
       list.value = [
         {
           tabId: settingsStore.settings.home.fullPath,
@@ -185,6 +189,7 @@ const useTabbarStore = defineStore(
       removeLeftSide,
       removeRightSide,
       clean,
+      initHomeTab,
     }
   },
 )
