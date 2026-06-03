@@ -78,8 +78,10 @@ router.beforeEach(async (to, from, next) => {
       }
       routeStore.cleanupRegisteredRoutes()
       try {
-        // 获取用户权限
-        settingsStore.settings.app.enablePermission && await userStore.getPermissions()
+        // 获取用户权限（如果 switchAccount 等上游已经加载过则跳过）
+        if (settingsStore.settings.app.enablePermission && userStore.permissions.length === 0) {
+          await userStore.getPermissions()
+        }
         // 生成动态路由
         switch (settingsStore.settings.app.routeBaseOn) {
           case 'frontend':

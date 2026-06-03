@@ -1,7 +1,8 @@
-import type { RouteLocationNormalized } from 'vue-router'
+import type { RouteLocationNormalized, RouteRecordRaw } from 'vue-router'
 import useKeepAliveStore from './keepAlive'
 import type { Tabbar } from '#/global'
 import useSettingsStore from '@/store/modules/settings'
+import { systemRoutes } from '@/router/routes'
 
 const useTabbarStore = defineStore(
   // 唯一ID
@@ -168,13 +169,33 @@ const useTabbarStore = defineStore(
     }
     // 初始化默认首页标签
     function initHomeTab() {
+      const settingsStore = useSettingsStore()
+      const homePath = settingsStore.settings.home.fullPath
+      const homeTitle = settingsStore.settings.home.title
+      let homeRouteName: string | undefined
+      let homeIcon: string | undefined
+      for (const route of systemRoutes) {
+        if (route.children) {
+          const found = route.children.find((child: RouteRecordRaw) => {
+            const childPath = child.path.startsWith('/')
+              ? child.path
+              : `${route.path === '/' ? '' : route.path}/${child.path}`
+            return childPath === homePath
+          })
+          if (found) {
+            homeRouteName = found.name as string | undefined
+            homeIcon = found.meta?.icon as string | undefined
+            break
+          }
+        }
+      }
       list.value = [
         {
-          tabId: settingsStore.settings.home.fullPath,
-          fullPath: settingsStore.settings.home.fullPath,
-          routeName: 'Dashboard',
-          title: settingsStore.settings.home.title,
-          icon: 'fluent:laptop-settings-20-regular',
+          tabId: homePath,
+          fullPath: homePath,
+          routeName: homeRouteName,
+          title: homeTitle,
+          icon: homeIcon,
           name: [],
         },
       ]
