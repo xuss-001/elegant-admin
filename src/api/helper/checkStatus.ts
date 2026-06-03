@@ -1,7 +1,5 @@
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { ElMessage } from 'element-plus'
 import useUserStore from '@/store/modules/user'
-
-let isReloginDialogShowing = false
 
 /**
  * @description: 校验网络请求状态码
@@ -15,21 +13,7 @@ export function checkStatus(status: number): void {
       ElMessage.error('请求失败！请您稍后重试')
       break
     case 401:
-      if (!isReloginDialogShowing) {
-        isReloginDialogShowing = true
-        ElMessageBox.confirm(`您已经登出，您可以取消留在此页面，或者重新登录!`, '登录失效', {
-          confirmButtonText: '重新登录',
-          cancelButtonText: '取消',
-          type: 'warning',
-        })
-          .then(async () => {
-            await userStore.logout()
-          })
-          .catch(() => {})
-          .finally(() => {
-            isReloginDialogShowing = false
-          })
-      }
+      userStore.handleTokenExpired()
       break
     case 403:
       ElMessage.error('当前账号无权限访问！')

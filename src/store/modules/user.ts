@@ -1,3 +1,4 @@
+import { ElMessageBox } from 'element-plus'
 import useSettingsStore from './settings'
 import useRouteStore from './route'
 import useMenuStore from './menu'
@@ -10,6 +11,7 @@ import { editPasswordApi, getAuthPermissionListApi } from '@/api/modules/auth'
 import type { ReqLoginForm } from '@/api/interface/modules/login'
 
 let isLogoutProcessing = false
+let isReloginDialogShowing = false
 
 const useUserStore = defineStore(
   // 唯一ID
@@ -81,6 +83,30 @@ const useUserStore = defineStore(
         }, 500)
       }
     }
+    // 统一处理token过期/登录失效（全局共享防重）
+    async function handleTokenExpired() {
+      if (isReloginDialogShowing) {
+        return
+      }
+      isReloginDialogShowing = true
+      try {
+        await ElMessageBox.confirm(
+          `您已经登出，您可以取消留在此页面，或者重新登录!`,
+          '登录失效',
+          {
+            confirmButtonText: '重新登录',
+            cancelButtonText: '取消',
+            type: 'warning',
+          },
+        )
+        await logout()
+      }
+      catch {
+      }
+      finally {
+        isReloginDialogShowing = false
+      }
+    }
     // 获取权限
     async function getPermissions() {
       const res = await getAuthPermissionListApi()
@@ -106,6 +132,7 @@ const useUserStore = defineStore(
       editPassword,
       clearLoginStatus,
       toLogin,
+      handleTokenExpired,
     }
   },
 )

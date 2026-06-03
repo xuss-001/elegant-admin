@@ -30,7 +30,7 @@
  */
 import type { AxiosError, AxiosInstance, AxiosRequestConfig, AxiosResponse } from 'axios'
 import axios from 'axios'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { ElMessage } from 'element-plus'
 import { checkStatus } from './helper/checkStatus'
 import { getLocal, getSession, removeSession } from '@/utils/storage'
 import { showFullScreenLoading, tryHideFullScreenLoading } from '@/api/config/serviceLoading'
@@ -40,8 +40,6 @@ import type { ResultData } from '@/api/interface'
 import { ResultEnum } from '@/enums/httpEnum'
 import useUserStore from '@/store/modules/user'
 import router from '@/router'
-
-let isReloginDialogShowing = false
 const TOKEN_NAME = 'Authorization'
 // const axiosCanceler = new AxiosCanceler();
 
@@ -102,21 +100,7 @@ class RequestHttp {
         tryHideFullScreenLoading()
         // * 登陆失效（code == 104）
         if (data.code == ResultEnum.OVERDUE) {
-          if (!isReloginDialogShowing) {
-            isReloginDialogShowing = true
-            ElMessageBox.confirm(`您已经登出，您可以取消留在此页面，或者重新登录!`, '登录失效', {
-              confirmButtonText: '重新登录',
-              cancelButtonText: '取消',
-              type: 'warning',
-            })
-              .then(async () => {
-                await userStore.logout()
-              })
-              .catch(() => {})
-              .finally(() => {
-                isReloginDialogShowing = false
-              })
-          }
+          userStore.handleTokenExpired()
           return Promise.reject(data)
         }
         // * 全局错误信息拦截（防止下载文件得时候返回数据流，没有code，直接报错）

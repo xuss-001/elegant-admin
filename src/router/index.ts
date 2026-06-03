@@ -1,6 +1,8 @@
 import { createRouter, createWebHashHistory } from 'vue-router'
 import type { RouteRecordRaw } from 'vue-router'
 import { useNProgress } from '@vueuse/integrations/useNProgress'
+import { ElMessage } from 'element-plus'
+import axios from 'axios'
 import '@/assets/styles/nprogress.scss'
 
 // 路由相关数据
@@ -10,6 +12,7 @@ import useKeepAliveStore from '@/store/modules/keepAlive'
 import useUserStore from '@/store/modules/user'
 import useRouteStore from '@/store/modules/route'
 import useMenuStore from '@/store/modules/menu'
+import { ResultEnum } from '@/enums/httpEnum'
 
 const { isLoading } = useNProgress()
 
@@ -89,8 +92,34 @@ router.beforeEach(async (to, from, next) => {
       }
       catch (error) {
         console.error('路由初始化失败:', error)
-        await userStore.logout(to.fullPath)
-        next(false)
+        let isAuthError = false
+        if (axios.isAxiosError(error)) {
+          if (error.response?.status === 401) {
+            isAuthError = true
+          }
+          const responseData = error.response?.data as any
+          if (responseData?.code === ResultEnum.OVERDUE) {
+            isAuthError = true
+          }
+        }
+        if (isAuthError) {
+          await userStore.handleTokenExpired()
+          next(false)
+        }
+        else {
+          ElMessage.error('获取路由数据失败，部分功能可能暂时无法使用，请稍后重试')
+          const removeRoutes: (() => void)[] = []
+          routeStore.flatSystemRoutes.forEach((route) => {
+            removeRoutes.push(router.addRoute(route as RouteRecordRaw))
+          })
+          routeStore.setCurrentRemoveRoutes(removeRoutes)
+          routeStore.isGenerate = true
+          next({
+            path: settingsStore.settings.home.fullPath,
+            query: to.query,
+            replace: true,
+          })
+        }
       }
     }
   }
