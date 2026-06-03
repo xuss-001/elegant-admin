@@ -95,6 +95,15 @@ const useUserStore = defineStore(
     }) {
       await editPasswordApi(data)
     }
+    // 切换账号（用于权限演示页面的账号切换功能）
+    async function switchAccount(data: ReqLoginForm) {
+      clearLoginStatus()
+      await login(data)
+      settingsStore.settings.app.enablePermission && await getPermissions()
+      router.replace({
+        path: settingsStore.settings.home.fullPath,
+      })
+    }
 
     return {
       account,
@@ -109,6 +118,7 @@ const useUserStore = defineStore(
       editPassword,
       clearLoginStatus,
       toLogin,
+      switchAccount,
     }
   },
 )

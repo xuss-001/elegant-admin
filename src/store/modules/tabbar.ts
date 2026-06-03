@@ -163,7 +163,17 @@ const useTabbarStore = defineStore(
     }
     // 清空所有标签页，登出的时候需要清空
     function clean() {
-      list.value = []
+      keepAliveStore.clean()
+      list.value = [
+        {
+          tabId: settingsStore.settings.home.fullPath,
+          fullPath: settingsStore.settings.home.fullPath,
+          routeName: 'Dashboard',
+          title: settingsStore.settings.home.title,
+          icon: 'fluent:laptop-settings-20-regular',
+          name: [],
+        },
+      ]
     }
 
     return {

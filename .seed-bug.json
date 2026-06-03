@@ -1,25 +1,16 @@
 {
-  "bug_id": "AC-1",
-  "bug_title": "路由守卫异常处理缺失 + 退出登录多状态清理不完整",
-  "branch": "fix/AC-1-guard-cleanup",
-  "affected_files": [
-    "src/router/index.ts",
+  "bug_id": "AC-2",
+  "title": "角色权限切换状态不一致与数据泄露风险",
+  "branch": "fix/AC-2-account-switch",
+  "files": [
+    "src/views/permission_demo/index.vue",
     "src/store/modules/user.ts",
+    "src/store/modules/route.ts",
+    "src/store/modules/menu.ts",
     "src/store/modules/tabbar.ts",
     "src/store/modules/keepAlive.ts",
-    "src/api/index.ts",
-    "src/api/helper/checkStatus.ts"
+    "src/hooks/useMainPage.ts",
+    "src/router/index.ts"
   ],
-  "expected_changes": [
-    "路由守卫 beforeEach 添加 try-catch 包裹异步操作",
-    "退出登录时同步清空 tabbar 标签页列表",
-    "退出登录时同步清空 keepAlive 缓存列表",
-    "统一两个 toLogin 函数为登出后统一跳转逻辑，移除冗余的 window.location.reload",
-    "axios 拦截器和 checkStatus 401/104 处理逻辑去重",
-    "路由守卫获取权限失败时的降级处理（网络断开/超时/服务异常）"
-  ],
-  "difficulty": "high",
-  "modules_count": 5,
-  "total_files": 6,
-  "change_points": 6
+  "modification_points": 7
 }

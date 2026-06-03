@@ -9,16 +9,13 @@ const settingsStore = useSettingsStore()
 const userStore = useUserStore()
 
 const { auth, authAll } = useAuth()
-const mainPage = useMainPage()
 
 // 模拟账号切换
 async function accountChange(val: any) {
-  await userStore.login({
+  await userStore.switchAccount({
     account: val,
     password: '',
   })
-  await userStore.getPermissions()
-  mainPage.reload()
 }
 function goTest() {
   router.push({
