@@ -31,9 +31,19 @@ export function useVerify(verify: any) {
        * 2、填充颜色与位置
        * 3、填充位置
        */
-    const ctx = verify.value.getContext('2d')
+    const canvas = verify.value
+    if (!canvas) {
+      return ''
+    }
+    const ctx = canvas.getContext('2d')
+    if (!ctx) {
+      return ''
+    }
     ctx.fillStyle = '#ffffff'
     ctx.fillRect(0, 0, state.width, state.height)
+
+    ctx.textBaseline = 'middle'
+    ctx.textAlign = 'center'
 
     /*
        *    二、生成6个随机数
@@ -59,8 +69,6 @@ export function useVerify(verify: any) {
          * 8、restore出栈
          * */
       ctx.font = `${fontSize}px Simhei`
-      ctx.textBaseline = 'middle'
-      ctx.textAlign = 'center'
       ctx.fillStyle = randomColor(80, 150)
 
       ctx.save()
