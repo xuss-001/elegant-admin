@@ -8,7 +8,7 @@ export interface StateType {
 }
 export function useVerify(verify: Ref<HTMLCanvasElement | null>) {
   const state = reactive<StateType>({
-    pool: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890',
+    pool: 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz1234567890',
     width: 130,
     height: 46,
     imgCode: '',
@@ -38,6 +38,7 @@ export function useVerify(verify: Ref<HTMLCanvasElement | null>) {
     if (!ctx) {
       return ''
     }
+    canvas.width = canvas.width
     ctx.fillStyle = '#ffffff'
     ctx.fillRect(0, 0, state.width, state.height)
 
@@ -115,7 +116,8 @@ export function useVerify(verify: Ref<HTMLCanvasElement | null>) {
   const handleDraw = () => {
     const code = draw()
     if (!code) {
-      console.warn('[useVerify] canvas is not available, verify code not generated')
+      console.warn('[useVerify] canvas is not available, keep previous verify code')
+      return
     }
     state.imgCode = code
   }
