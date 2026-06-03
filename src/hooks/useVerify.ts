@@ -98,12 +98,10 @@ export function useVerify(verify: any) {
   }
   // 初始展示
   onMounted(() => {
-    draw()
     state.imgCode = draw()
   })
   // 点击图片重新绘制
   const handleDraw = () => {
-    draw()
     state.imgCode = draw()
   }
 
