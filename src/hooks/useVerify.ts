@@ -1,23 +1,22 @@
-import { onMounted, reactive, toRefs } from 'vue'
+import type { Ref } from 'vue'
+import { nextTick, onMounted, reactive, toRefs } from 'vue'
 export interface StateType {
-  pool: string // 随机字符串
-  width: number // 展示区域宽度
-  height: number // 展示区域高度
-  imgCode: string // 保存页面的内容（用来判断输入验证是否满足改code）
+  pool: string
+  width: number
+  height: number
+  imgCode: string
 }
-export function useVerify(verify: any) {
+export function useVerify(verify: Ref<HTMLCanvasElement | null>) {
   const state = reactive<StateType>({
-    pool: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890', // 随机字符串
-    width: 130, // 展示区域宽度
-    height: 46, // 展示区域高度
-    imgCode: '', // 保存页面的内容（用来判断输入验证是否满足改code）
+    pool: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890',
+    width: 130,
+    height: 46,
+    imgCode: '',
   })
-  // 随机数
-  const randomNum = (min: any, max: any) => {
+  const randomNum = (min: number, max: number) => {
     return Number.parseInt(Math.random() * (max - min + 1) + min)
   }
-  // 随机颜色
-  const randomColor = (min: any, max: any) => {
+  const randomColor = (min: number, max: number) => {
     const r = randomNum(min, max)
     const g = randomNum(min, max)
     const b = randomNum(min, max)
@@ -105,12 +104,20 @@ export function useVerify(verify: any) {
     return imgCode
   }
   // 初始展示
-  onMounted(() => {
-    state.imgCode = draw()
+  onMounted(async () => {
+    let code = draw()
+    if (!code) {
+      await nextTick()
+      code = draw()
+    }
+    state.imgCode = code
   })
-  // 点击图片重新绘制
   const handleDraw = () => {
-    state.imgCode = draw()
+    const code = draw()
+    if (!code) {
+      console.warn('[useVerify] canvas is not available, verify code not generated')
+    }
+    state.imgCode = code
   }
 
   return {

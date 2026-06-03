@@ -4,7 +4,7 @@ import { useVerify } from '@/hooks/useVerify'
 defineOptions({
   name: 'ImgVerify',
 })
-const verify = ref(null)
+const verify = ref<HTMLCanvasElement | null>(null)
 
 const { width, height, handleDraw, imgCode } = useVerify(verify)
 defineExpose({
